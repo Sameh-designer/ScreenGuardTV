@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#101418">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="96dp"
+        android:paddingEnd="96dp"
+        android:paddingTop="40dp"
+        android:paddingBottom="40dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textColor="#FFFFFF"
+            android:textSize="34sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="20dp"
+            android:textColor="#B8C2CC"
+            android:textSize="20sp" />
+
+        <Button android:id="@+id/btnToggle" style="@style/TvButton" />
+        <Button android:id="@+id/btnNudity" style="@style/TvButton" />
+        <Button android:id="@+id/btnViolence" style="@style/TvButton" />
+        <Button android:id="@+id/btnSens" style="@style/TvButton" />
+        <Button android:id="@+id/btnHold" style="@style/TvButton" />
+        <Button android:id="@+id/btnMute" style="@style/TvButton" />
+        <Button android:id="@+id/btnPin" style="@style/TvButton" />
+
+        <TextView
+            android:id="@+id/help"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:textColor="#8A96A3"
+            android:textSize="15sp" />
+    </LinearLayout>
+</ScrollView>
