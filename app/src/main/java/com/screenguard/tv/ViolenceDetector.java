@@ -40,7 +40,7 @@ final class ViolenceDetector implements AutoCloseable {
         if (!Frames.assetExists(c, MODEL)) return null;
         try {
             return new ViolenceDetector(c);
-        } catch (Exception e) {
+        } catch (Throwable e) {
             android.util.Log.e("ScreenGuard", "violence model failed to load", e);
             return null;
         }

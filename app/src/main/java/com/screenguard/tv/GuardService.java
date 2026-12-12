@@ -89,6 +89,27 @@ public class GuardService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null || projection != null) return START_NOT_STICKY;
+        Prefs.setError(this, "");
+        try {
+            return start(intent);
+        } catch (Throwable t) {
+            fail("تعذّر تشغيل الحماية", t);
+            return START_NOT_STICKY;
+        }
+    }
+
+    private void fail(String what, Throwable t) {
+        Log.e(TAG, what, t);
+        String msg = what + (t == null ? "" : ": " + t.getClass().getSimpleName()
+                + (t.getMessage() == null ? "" : " — " + t.getMessage()));
+        if (msg.length() > 300) msg = msg.substring(0, 300);
+        Prefs.setError(this, msg);
+        toast(msg);
+        running = false;
+        main.post(this::stopSelf);
+    }
+
+    private int start(Intent intent) {
         startInForeground();
 
         int code = intent.getIntExtra(EXTRA_CODE, 0);
@@ -100,8 +121,7 @@ public class GuardService extends Service {
             Log.e(TAG, "getMediaProjection failed", e);
         }
         if (projection == null) {
-            toast("تعذّر بدء التقاط الشاشة");
-            stopSelf();
+            fail("تعذّر بدء التقاط الشاشة", null);
             return START_NOT_STICKY;
         }
         projection.registerCallback(new MediaProjection.Callback() {
@@ -116,17 +136,22 @@ public class GuardService extends Service {
         bg = new Handler(worker.getLooper());
         running = true;
         bg.post(() -> {
+            Throwable err = null;
             try {
                 nudity = new NudityDetector(this);
-            } catch (Exception e) {
-                Log.e(TAG, "nudity model failed to load", e);
+            } catch (Throwable e) {
+                err = e;
             }
-            violence = ViolenceDetector.tryLoad(this);
+            try {
+                violence = ViolenceDetector.tryLoad(this);
+            } catch (Throwable e) {
+                if (err == null) err = e;
+            }
             if (nudity == null && violence == null) {
-                toast("تعذّر تحميل نماذج الكشف");
-                main.post(this::stopSelf);
+                fail("تعذّر تحميل نماذج الكشف", err);
                 return;
             }
+            if (err != null) toast("تنبيه: أحد النماذج لم يُحمَّل: " + err.getClass().getSimpleName());
             bg.post(loop);
         });
         return START_NOT_STICKY;

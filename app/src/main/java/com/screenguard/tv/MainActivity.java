@@ -105,7 +105,9 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         boolean on = GuardService.running;
-        status.setText(on ? "✅ الحماية تعمل الآن" : "⛔ الحماية متوقفة");
+        String err = Prefs.lastError(this);
+        status.setText(on ? "✅ الحماية تعمل الآن"
+                : "⛔ الحماية متوقفة" + (err.isEmpty() ? "" : "\nسبب التوقف: " + err));
         btnToggle.setText(on ? "إيقاف الحماية" : "▶ تشغيل الحماية");
         btnNudity.setText("حجب المشاهد الإباحية: " + (Prefs.nudity(this) ? "مفعّل" : "معطّل"));
         btnViolence.setText("حجب مشاهد العنف: " + (!violenceModel ? "غير متوفر (يحتاج نموذج)"

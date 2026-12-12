@@ -27,6 +27,10 @@ final class Prefs {
     static void putBool(Context c, String k, boolean v) { sp(c).edit().putBoolean(k, v).apply(); }
     static void putInt(Context c, String k, int v)      { sp(c).edit().putInt(k, v).apply(); }
 
+    /** Why protection last stopped unexpectedly (shown on the main screen). */
+    static String lastError(Context c) { return sp(c).getString("err", ""); }
+    static void setError(Context c, String e) { sp(c).edit().putString("err", e == null ? "" : e).commit(); }
+
     static boolean hasPin(Context c) { return sp(c).contains("pin"); }
 
     static void setPin(Context c, String pin) {
