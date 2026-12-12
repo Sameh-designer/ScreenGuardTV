@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private TextView status;
-    private Button btnToggle, btnNudity, btnViolence, btnSens, btnHold, btnMute, btnPin;
+    private Button btnToggle, btnNudity, btnViolence, btnSens, btnHold, btnMute, btnPin, btnDebug;
     private boolean violenceModel;
 
     @Override
@@ -38,6 +38,7 @@ public class MainActivity extends Activity {
         btnHold = findViewById(R.id.btnHold);
         btnMute = findViewById(R.id.btnMute);
         btnPin = findViewById(R.id.btnPin);
+        btnDebug = findViewById(R.id.btnDebug);
         violenceModel = Frames.assetExists(this, ViolenceDetector.MODEL);
 
         ((TextView) findViewById(R.id.help)).setText(
@@ -88,6 +89,10 @@ public class MainActivity extends Activity {
             refresh();
         }));
         btnPin.setOnClickListener(v -> requirePin(this::setPinDialog));
+        btnDebug.setOnClickListener(v -> requirePin(() -> {
+            Prefs.putBool(this, "debug", !Prefs.debug(this));
+            refresh();
+        }));
 
         btnToggle.requestFocus();
     }
@@ -109,6 +114,7 @@ public class MainActivity extends Activity {
         btnHold.setText("مدة الحجب قبل إعادة الفحص: " + Prefs.holdSeconds(this) + " ثوانٍ");
         btnMute.setText("كتم الصوت أثناء الحجب: " + (Prefs.mute(this) ? "نعم" : "لا"));
         btnPin.setText(Prefs.hasPin(this) ? "تغيير / إزالة الرمز السري" : "تعيين رمز سري (PIN)");
+        btnDebug.setText("وضع الاختبار (عرض الأرقام على الشاشة): " + (Prefs.debug(this) ? "مفعّل" : "معطّل"));
     }
 
     // ---- start flow ----

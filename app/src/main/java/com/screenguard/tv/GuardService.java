@@ -55,7 +55,7 @@ public class GuardService extends Service {
 
     /** Thresholds per sensitivity (low, medium, high). */
     private static final float[] NUDITY_T = {0.60f, 0.45f, 0.30f};
-    private static final float[] VIOLENCE_T = {0.85f, 0.70f, 0.55f};
+    private static final float[] VIOLENCE_T = {0.75f, 0.55f, 0.40f};
 
     static volatile boolean running = false;
 
@@ -218,15 +218,91 @@ public class GuardService extends Service {
 
     private boolean isBad(float gain) throws Exception {
         int sens = Math.max(0, Math.min(2, Prefs.sensitivity(this)));
-        if (nudity != null && Prefs.nudity(this)
-                && nudity.score(frame, capW, capH, gain) >= NUDITY_T[sens]) return true;
-        // The violence model is heavier, so on normal scans it runs on every second frame.
-        if (violence == null || !Prefs.violence(this)) return false;
-        if (gain == 1f && (++violenceTick % 2) != 0) return false;
-        return violence.score(frame, capW, capH, gain) >= VIOLENCE_T[sens];
+        boolean debug = Prefs.debug(this);
+        boolean bad = false;
+        if (nudity != null && Prefs.nudity(this)) {
+            lastNudity = nudity.score(frame, capW, capH, gain);
+            if (lastNudity >= NUDITY_T[sens]) bad = true;
+        }
+        // The violence model is heavier, so on normal scans it runs on every second frame
+        // (every frame in test mode, so the numbers stay current).
+        if (!bad && violence != null && Prefs.violence(this)
+                && (gain != 1f || debug || (++violenceTick % 2) == 0)) {
+            lastViolence = violence.score(frame, capW, capH, gain);
+            if (lastViolence >= VIOLENCE_T[sens]) bad = true;
+        }
+        if (debug) showDebug(sens, gain);
+        else main.post(this::removeDebug);
+        return bad;
     }
 
     private int violenceTick;
+    private float lastNudity = -1f, lastViolence = -1f;
+
+    // ---- test mode: small live read-out in the corner ----
+
+    private TextView debugView;
+    private boolean debugShown;
+
+    private void showDebug(int sens, float gain) {
+        int light = brightness(gain);
+        String vio = violence == null ? "غير موجود" : fmt(lastViolence) + " / " + fmt(VIOLENCE_T[sens]);
+        String text = "اختبار ▸ إباحية: " + fmt(lastNudity) + " / " + fmt(NUDITY_T[sens])
+                + "   عنف: " + vio
+                + "   إضاءة الصورة: " + light + (light < 8 ? " (الصورة سوداء!)" : "");
+        main.post(() -> {
+            if (!running) return;
+            if (debugView == null) {
+                debugView = new TextView(this);
+                debugView.setTextColor(Color.YELLOW);
+                debugView.setBackgroundColor(0xB0000000);
+                debugView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+                debugView.setPadding(16, 8, 16, 8);
+            }
+            debugView.setText(text);
+            if (!debugShown) {
+                int type = Build.VERSION.SDK_INT >= 26
+                        ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                        : WindowManager.LayoutParams.TYPE_PHONE;
+                WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
+                        WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, type,
+                        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                                | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                        PixelFormat.TRANSLUCENT);
+                lp.gravity = Gravity.TOP | Gravity.START;
+                try {
+                    wm.addView(debugView, lp);
+                    debugShown = true;
+                } catch (Exception e) {
+                    Log.e(TAG, "debug overlay failed", e);
+                }
+            }
+        });
+    }
+
+    private void removeDebug() {
+        if (!debugShown) return;
+        try { wm.removeView(debugView); } catch (Exception ignored) {}
+        debugShown = false;
+    }
+
+    /** Average brightness 0..255 of the captured frame (sampled). */
+    private int brightness(float gain) {
+        long sum = 0;
+        int n = 0;
+        for (int y = capH / 10; y < capH; y += capH / 10 + 1) {
+            for (int x = capW / 10; x < capW; x += capW / 10 + 1) {
+                int c = frame.getPixel(x, y);
+                sum += (((c >> 16) & 255) + ((c >> 8) & 255) + (c & 255)) / 3;
+                n++;
+            }
+        }
+        return n == 0 ? 0 : Math.min(255, Math.round(sum / (float) n * gain));
+    }
+
+    private static String fmt(float v) {
+        return v < 0 ? "—" : String.format(java.util.Locale.US, "%.2f", v);
+    }
 
     private void block(long now) {
         blocked = true;
@@ -331,6 +407,7 @@ public class GuardService extends Service {
     public void onDestroy() {
         running = false;
         removeOverlay();
+        removeDebug();
         if (bg != null) {
             bg.removeCallbacksAndMessages(null);
             bg.post(() -> {

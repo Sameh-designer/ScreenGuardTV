@@ -27,8 +27,28 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    androidResources {
-        noCompress 'onnx'
+    // full = nudity + violence, lite = nudity only (much smaller)
+    flavorDimensions 'model'
+    productFlavors {
+        full { dimension 'model' }
+        lite { dimension 'model' }
+    }
+
+    // One APK per processor type instead of one big APK for all of them
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'armeabi-v7a', 'arm64-v8a'
+            universalApk false
+        }
+    }
+
+    // Compressed native libraries: smaller APK, works with every TV installer
+    packaging {
+        jniLibs {
+            useLegacyPackaging true
+        }
     }
 }
 

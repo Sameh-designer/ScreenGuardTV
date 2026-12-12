@@ -19,6 +19,7 @@ final class Prefs {
     static boolean nudity(Context c)   { return sp(c).getBoolean("nudity", true); }
     static boolean violence(Context c) { return sp(c).getBoolean("violence", true); }
     static boolean mute(Context c)     { return sp(c).getBoolean("mute", true); }
+    static boolean debug(Context c)    { return sp(c).getBoolean("debug", false); }
     /** 0 = low, 1 = medium, 2 = high. */
     static int sensitivity(Context c)  { return sp(c).getInt("sens", 1); }
     static int holdSeconds(Context c)  { return sp(c).getInt("hold", 4); }

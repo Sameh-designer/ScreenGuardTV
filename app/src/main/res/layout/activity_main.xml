@@ -37,6 +37,7 @@
         <Button android:id="@+id/btnHold" style="@style/TvButton" />
         <Button android:id="@+id/btnMute" style="@style/TvButton" />
         <Button android:id="@+id/btnPin" style="@style/TvButton" />
+        <Button android:id="@+id/btnDebug" style="@style/TvButton" />
 
         <TextView
             android:id="@+id/help"
