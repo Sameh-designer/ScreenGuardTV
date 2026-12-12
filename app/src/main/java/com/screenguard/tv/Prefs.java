@@ -35,6 +35,10 @@ final class Prefs {
     static boolean active(Context c) { return sp(c).getBoolean("active", false); }
     static void setActive(Context c, boolean v) { sp(c).edit().putBoolean("active", v).commit(); }
 
+    /** Last start-up step reached by the service, to locate a crash. */
+    static String stage(Context c) { return sp(c).getString("stage", ""); }
+    static void setStage(Context c, String v) { sp(c).edit().putString("stage", v).commit(); }
+
     static boolean hasPin(Context c) { return sp(c).contains("pin"); }
 
     static void setPin(Context c, String pin) {

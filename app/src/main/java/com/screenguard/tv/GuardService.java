@@ -110,6 +110,7 @@ public class GuardService extends Service {
     }
 
     private int start(Intent intent) {
+        Prefs.setStage(this, "بدء الخدمة");
         startInForeground();
         Prefs.setActive(this, true);
         final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
@@ -139,6 +140,7 @@ public class GuardService extends Service {
         }, main);
 
         wm = getSystemService(WindowManager.class);
+        Prefs.setStage(this, "تجهيز تصوير الشاشة");
         setupCapture();
 
         worker = new HandlerThread("guard-worker");
@@ -148,11 +150,13 @@ public class GuardService extends Service {
         bg.post(() -> {
             Throwable err = null;
             try {
+                Prefs.setStage(this, "تحميل نموذج الإباحية");
                 nudity = new NudityDetector(this);
             } catch (Throwable e) {
                 err = e;
             }
             try {
+                Prefs.setStage(this, "تحميل نموذج العنف");
                 violence = ViolenceDetector.tryLoad(this);
             } catch (Throwable e) {
                 if (err == null) err = e;
@@ -162,6 +166,7 @@ public class GuardService extends Service {
                 return;
             }
             if (err != null) toast("تنبيه: أحد النماذج لم يُحمَّل: " + err.getClass().getSimpleName());
+            Prefs.setStage(this, "انتظار أول صورة من الشاشة");
             bg.post(loop);
         });
         return START_NOT_STICKY;
@@ -256,14 +261,19 @@ public class GuardService extends Service {
         boolean debug = Prefs.debug(this);
         boolean bad = false;
         if (nudity != null && Prefs.nudity(this)) {
+            if (!nudityTested) Prefs.setStage(this, "أول فحص للإباحية");
             lastNudity = nudity.score(frame, capW, capH, gain);
+            nudityTested = true;
             if (lastNudity >= NUDITY_T[sens]) bad = true;
         }
         // The violence model is heavier, so on normal scans it runs on every second frame
         // (every frame in test mode, so the numbers stay current).
         if (!bad && violence != null && Prefs.violence(this)
                 && (gain != 1f || debug || (++violenceTick % 2) == 0)) {
+            if (!violenceTested) Prefs.setStage(this, "أول فحص للعنف");
             lastViolence = violence.score(frame, capW, capH, gain);
+            if (!violenceTested) Prefs.setStage(this, "يعمل (اجتاز كل الفحوص)");
+            violenceTested = true;
             if (lastViolence >= VIOLENCE_T[sens]) bad = true;
         }
         if (debug) showDebug(sens, gain);
@@ -272,6 +282,7 @@ public class GuardService extends Service {
     }
 
     private int violenceTick;
+    private boolean nudityTested, violenceTested;
     private float lastNudity = -1f, lastViolence = -1f;
 
     // ---- test mode: small live read-out in the corner ----

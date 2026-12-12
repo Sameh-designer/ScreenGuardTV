@@ -109,7 +109,9 @@ public class MainActivity extends Activity {
             // The service was running but its process died without a clean stop.
             Prefs.setActive(this, false);
             if (Prefs.lastError(this).isEmpty()) {
-                Prefs.setError(this, "توقف التطبيق فجأة (غالباً نفاد الذاكرة في الجهاز)");
+                String st = Prefs.stage(this);
+                Prefs.setError(this, "توقف التطبيق فجأة"
+                        + (st.isEmpty() ? "" : " أثناء: " + st));
             }
         }
         String err = Prefs.lastError(this);
