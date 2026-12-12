@@ -31,6 +31,10 @@ final class Prefs {
     static String lastError(Context c) { return sp(c).getString("err", ""); }
     static void setError(Context c, String e) { sp(c).edit().putString("err", e == null ? "" : e).commit(); }
 
+    /** True while the guard service is supposed to be running (survives a crash). */
+    static boolean active(Context c) { return sp(c).getBoolean("active", false); }
+    static void setActive(Context c, boolean v) { sp(c).edit().putBoolean("active", v).commit(); }
+
     static boolean hasPin(Context c) { return sp(c).contains("pin"); }
 
     static void setPin(Context c, String pin) {

@@ -11,8 +11,11 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 
 /** Small helpers for loading models and resizing captured frames. */
 final class Frames {
@@ -26,6 +29,27 @@ final class Frames {
             while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
             return out.toByteArray();
         }
+    }
+
+    /**
+     * Copies an asset to app storage once (64 KB at a time, so it never needs much memory)
+     * and returns its path. ONNX Runtime then loads the model straight from the file.
+     */
+    static String assetPath(Context c, String name) throws Exception {
+        File f = new File(c.getFilesDir(), name);
+        long installed = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).lastUpdateTime;
+        if (!f.exists() || f.length() == 0 || f.lastModified() < installed) {
+            File tmp = new File(c.getFilesDir(), name + ".tmp");
+            try (InputStream in = c.getAssets().open(name);
+                 OutputStream out = new FileOutputStream(tmp)) {
+                byte[] buf = new byte[64 * 1024];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
+            if (f.exists()) f.delete();
+            if (!tmp.renameTo(f)) throw new IOException("cannot save " + name);
+        }
+        return f.getAbsolutePath();
     }
 
     static boolean assetExists(Context c, String name) {

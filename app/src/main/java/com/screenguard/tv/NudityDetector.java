@@ -40,7 +40,7 @@ final class NudityDetector implements AutoCloseable {
         env = OrtEnvironment.getEnvironment();
         OrtSession.SessionOptions o = new OrtSession.SessionOptions();
         o.setIntraOpNumThreads(Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors())));
-        session = env.createSession(Frames.readAsset(c, MODEL), o);
+        session = env.createSession(Frames.assetPath(c, MODEL), o);
         inputName = session.getInputNames().iterator().next();
     }
 

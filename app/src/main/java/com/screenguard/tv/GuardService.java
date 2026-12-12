@@ -111,6 +111,16 @@ public class GuardService extends Service {
 
     private int start(Intent intent) {
         startInForeground();
+        Prefs.setActive(this, true);
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((th, ex) -> {
+            try {
+                String m = "انهيار: " + ex.getClass().getSimpleName()
+                        + (ex.getMessage() == null ? "" : " — " + ex.getMessage());
+                Prefs.setError(getApplicationContext(), m.length() > 300 ? m.substring(0, 300) : m);
+            } catch (Throwable ignored) {}
+            if (prev != null) prev.uncaughtException(th, ex);
+        });
 
         int code = intent.getIntExtra(EXTRA_CODE, 0);
         Intent data = intent.getParcelableExtra(EXTRA_DATA);
@@ -431,6 +441,7 @@ public class GuardService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        Prefs.setActive(this, false);
         removeOverlay();
         removeDebug();
         if (bg != null) {

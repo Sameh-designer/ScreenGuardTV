@@ -105,6 +105,13 @@ public class MainActivity extends Activity {
 
     private void refresh() {
         boolean on = GuardService.running;
+        if (!on && Prefs.active(this)) {
+            // The service was running but its process died without a clean stop.
+            Prefs.setActive(this, false);
+            if (Prefs.lastError(this).isEmpty()) {
+                Prefs.setError(this, "توقف التطبيق فجأة (غالباً نفاد الذاكرة في الجهاز)");
+            }
+        }
         String err = Prefs.lastError(this);
         status.setText(on ? "✅ الحماية تعمل الآن"
                 : "⛔ الحماية متوقفة" + (err.isEmpty() ? "" : "\nسبب التوقف: " + err));
