@@ -18,7 +18,7 @@ jobs:
         run: |
           pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
           pip install --quiet "transformers>=4.40" onnx onnxruntime
-          python tools/make_violence_model.py --out app/src/main/assets/violence.onnx
+          python tools/make_violence_model.py --out app/src/full/assets/violence.onnx
 
       - uses: actions/setup-java@v4
         with:
@@ -35,4 +35,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ScreenGuardTV-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: app/build/outputs/apk/*/release/*.apk
